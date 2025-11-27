@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сүмбэр сум</title>
+
+<style>
+:root {
+  --bg-overlay: rgba(255,255,255,0.82);
+  --bg-list: #ffffffd9;
+  --text: #1b3a28;
+  --card-border: #a7cfa7;
+  --btn-bg: #4CAF50;
+  --btn-text: #fff;
+}
+
+[data-theme="dark"] {
+  --bg-overlay: rgba(0,0,0,0.62);
+  --bg-list: #2b2f2ee0;
+  --text: #e8f5e9;
+  --card-border: #40584a;
+  --btn-bg: #2e7d32;
+  --btn-text: #e8f5e9;
+}
+
+body {
+  margin: 0;
+  background: url('background.gif') no-repeat center center fixed;
+  background-size: cover;
+  font-family: "Segoe UI", Arial, sans-serif;
+  transition: background 0.3s, color 0.4s;
+}
+
+.overlay {
+  background: var(--bg-overlay);
+  min-height: 100vh;
+  padding: 30px;
+  transition: background 0.4s;
+  animation: fadePage 0.6s ease;
+}
+
+h1 {
+  text-align: center;
+  margin-top: 0;
+  font-size: 30px;
+  font-weight: bold;
+  color: var(--text);
+  text-shadow: 0 0 3px #fff;
+  transition: color 0.4s;
+}
+
+.theme-toggle {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  border:none;
+  cursor:pointer;
+  font-size:20px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 0 6px #0004;
+  z-index:999;
+  transition: transform 0.15s;
+}
+.theme-toggle:hover { transform:scale(1.12); }
+
+.categories {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-top:22px;
+}
+
+.cat {
+  padding:10px 18px;
+  background:#ffffffc0;
+  border:2px solid var(--btn-bg);
+  border-radius:10px;
+  cursor:pointer;
+  font-size:16px;
+  transition: transform 0.2s, background 0.25s;
+}
+.cat:hover {
+  background: var(--btn-bg);
+  color:white;
+  transform: translateY(-3px);
+}
+.cat.active {
+  background: var(--btn-bg);
+  color:#fff;
+  font-weight:bold;
+  transform: translateY(-2px);
+}
+
+.list {
+  max-width:900px;
+  margin:30px auto;
+  background: var(--bg-list);
+  padding:25px;
+  border-radius:12px;
+  border:1px solid #889;
+  transition:background 0.4s;
+  animation: fadePage 0.6s ease;
+}
+
+.item {
+  border:1px solid var(--card-border);
+  padding:16px;
+  border-radius:8px;
+  margin-bottom:15px;
+  background:#fff;
+  animation: slideCard 0.4s ease;
+}
+
+.btn {
+  display:inline-block;
+  margin-top:8px;
+  padding:8px 14px;
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  border-radius:6px;
+  cursor:pointer;
+  border:none;
+  font-size:15px;
+  margin-right:6px;
+  transition: opacity 0.2s;
+}
+.btn:hover{ opacity:0.82; }
+
+.btn.active-btn {
+  outline:3px solid #1b5e20;
+  outline-offset:2px;
+}
+
+.video-box video {
+  width:100%;
+  border-radius:10px;
+  margin-top:12px;
+  max-height:460px;
+  background:#000;
+  display:none;
+  animation:fadeIn 0.35s ease;
+}
+
+iframe {
+  width:100%;
+  height:420px;
+  margin-top:12px;
+  border-radius:6px;
+  border:1px solid #aaa;
+  display:none;
+  background:white;
+  animation:fadeIn 0.35s ease;
+}
+
+@keyframes fadePage {
+  from{ opacity:0; transform: translateY(6px);}
+  to{ opacity:1; transform: translateY(0);}
+}
+@keyframes slideCard {
+  from{ opacity:0; transform: translateX(-8px);}
+  to{ opacity:1; transform: translateX(0);}
+}
+@keyframes fadeIn {
+  from{opacity:0;}
+  to{opacity:1;}
+}
+</style>
+</head>
+<body>
+
+<button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
+
+<div class="overlay">
+  <h1>Сүмбэр сумын ЗДТГ 2025 оны тайлан</h1>
+
+  <div class="categories">
+    <div class="cat" onclick="showCategory('Худалдан авах ажил', this)">Худалдан авах ажил</div>
+    <div class="cat" onclick="showCategory('Хөдөө аж ахуйн тасаг', this)">Хөдөө аж ахуйн тасаг</div>
+    <div class="cat" onclick="showCategory('Байгаль орчны хүрээнд', this)">Байгаль орчны хүрээнд</div>
+    <div class="cat" onclick="showCategory('Нийгмийн бодлогын хүрээнд', this)">Нийгмийн бодлогын хүрээнд</div>
+  </div>
+
+  <div id="reportList" class="list"></div>
+</div>
+
+<script>
+const reports = {
+  "Худалдан авах ажил": [
+    {
+      title:"2024 оны худалдан авах ажиллагааны тайлан",
+      desc:"Худалдан авалтын гүйцэтгэлийн нэгтгэл.",
+      pdf:"reports/hudaldan2024.pdf",
+      video:"videos/hudaldan2024.mp4"
+    }
+  ],
+  "Хөдөө аж ахуйн тасаг": [
+    {
+      title:"2024 ХАА салбарын тайлан",
+      desc:"Хөдөө аж ахуйн үйлдвэрлэлийн нэгтгэл.",
+      pdf:"reports/haa2024.pdf",
+      video:"videos/haa2024.mp4"
+    }
+  ],
+  "Байгаль орчны хүрээнд":[],
+  "Нийгмийн бодлогын хүрээнд":[]
+};
+
+let theme = "light";
+function toggleTheme(){
+  theme = (theme==="light")?"dark":"light";
+  document.documentElement.setAttribute("data-theme", theme);
+  document.getElementById("themeBtn").innerText = (theme==="dark")?"☀️":"🌙";
+}
+
+function hideAllPreviews(){
+  document.querySelectorAll('iframe').forEach(f=>{ f.style.display="none"; f.src=""; });
+  document.querySelectorAll('video').forEach(v=>{ v.style.display="none"; v.pause(); v.innerHTML=""; });
+  document.querySelectorAll('.btn').forEach(b=>b.classList.remove('active-btn'));
+}
+
+function showCategory(cat, el){
+  hideAllPreviews();
+  const box = document.getElementById("reportList");
+  box.innerHTML = `<h2 style="text-align:center;">${cat}</h2>`;
+
+  if(reports[cat].length===0){
+    box.innerHTML += `<p style="text-align:center;">Энэ ангилалд одоогоор тайлан бүртгэгдээгүй байна.</p>`;
+    return;
+  }
+
+  reports[cat].forEach((r, i)=>{
+    const pdfID = "pdf_prev_"+i;
+    const videoID = "video_prev_"+i;
+
+    box.innerHTML += `
+    <div class="item">
+      <strong>${r.title}</strong>
+      <p>${r.desc}</p>
+
+      <button class="btn" onclick="previewReport('${pdfID}', '${videoID}', '${r.pdf}', '${r.video}', this)">👁 PREVIEW</button>
+      <a href="${r.pdf}" target="_blank" class="btn" style="background:#0a4a0a;">📄 PDF татах</a>
+
+      <div class="video-box">
+        <video id="${videoID}" controls></video>
+      </div>
+
+      <iframe id="${pdfID}"></iframe>
+    </div>`;
+  });
+}
+
+function previewReport(pdfID, videoID, pdfURL, videoURL, btn){
+  hideAllPreviews();
+  btn.classList.add("active-btn");
+
+  const pdf = document.getElementById(pdfID);
+  pdf.src = pdfURL;
+  pdf.style.display = "block";
+
+  const vid = document.getElementById(videoID);
+  vid.innerHTML = `<source src="${videoURL}" type="video/mp4">`;
+  vid.style.display = "block";
+  vid.load();
+  vid.play();
+}
+</script>
+
+</body>
+</html>
